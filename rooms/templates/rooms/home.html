@@ -1,0 +1,129 @@
+{% extends 'rooms/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <h1>Find Your Space.<br>Share Your Rent.</h1>
+
+        <p>
+            Discover affordable rooms, connect with
+            roommates and manage your monthly expenses.
+        </p>
+
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'add_room' %}" class="btn">
+                Post a Room
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'register' %}" class="btn">
+                Get Started
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <div class="hero-image">
+
+        <img src="{% static 'rooms/villa_new.jpeg' %}"
+             alt="Villa">
+
+    </div>
+
+</section>
+
+<section class="container">
+
+    <h2>Available Rooms</h2>
+
+    <form method="GET" class="category-form">
+
+        <select name="category"
+                onchange="this.form.submit()">
+
+            <option value="">Category</option>
+
+            <option value="high_to_low"
+                {% if request.GET.category == 'high_to_low' %}selected{% endif %}>
+                Price: High to Low
+            </option>
+
+            <option value="low_to_high"
+                {% if request.GET.category == 'low_to_high' %}selected{% endif %}>
+                Price: Low to High
+            </option>
+
+            <option value="budget"
+                {% if request.GET.category == 'budget' %}selected{% endif %}>
+                Under ₹5000
+            </option>
+
+            <option value="premium"
+                {% if request.GET.category == 'premium' %}selected{% endif %}>
+                ₹5000 and Above
+            </option>
+
+            <option value="">All Rooms</option>
+
+        </select>
+
+    </form>
+
+    <div class="room-grid">
+
+        {% for room in rooms %}
+
+        <div class="room-card">
+
+            {% with photo=room.photos.first %}
+
+                {% if photo %}
+
+                    <img src="{{ photo.image.url }}"
+                         alt="{{ room.title }}"
+                         class="room-card-image">
+
+                {% else %}
+
+                    <div class="no-room-photo">
+                        No Photo Available
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
+
+            <h3>{{ room.title }}</h3>
+
+            <p>📍 {{ room.city }}</p>
+
+            <p>{{ room.description|truncatewords:15 }}</p>
+
+            <h3>₹{{ room.monthly_rent }} / month</h3>
+
+            <p>Available slots: {{ room.available_slots }}</p>
+
+            <a href="{% url 'room_detail' room.id %}" class="btn">
+                View Details
+            </a>
+
+        </div>
+
+        {% empty %}
+
+            <p>No rooms available currently.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

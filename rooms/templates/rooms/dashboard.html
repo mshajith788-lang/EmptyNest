@@ -1,0 +1,101 @@
+{% extends 'rooms/base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>My Dashboard</h1>
+
+    <h2>My Shared Rooms</h2>
+
+    <div class="room-grid">
+
+        {% for membership in memberships %}
+
+        <div class="room-card">
+
+            <h3>{{ membership.room.title }}</h3>
+
+            <p>{{ membership.room.city }}</p>
+
+            <p>Monthly Rent: ₹{{ membership.room.monthly_rent }}</p>
+
+            <p>Members: {{ membership.room.member_count }}</p>
+
+            <a href="{% url 'calculator' membership.room.id %}" class="btn">
+                View Rent Calculation
+            </a>
+
+        </div>
+
+        {% empty %}
+
+        <p>You haven't joined any rooms yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <h2>My Posted Rooms</h2>
+
+    {% for room in posted_rooms %}
+
+        <div class="room-card">
+            <h3>{{ room.title }}</h3>
+            <p>₹{{ room.monthly_rent }}</p>
+
+            <a href="{% url 'room_detail' room.id %}" class="btn">
+                View Room
+            </a>
+        </div>
+
+    {% empty %}
+
+        <p>You haven't posted any rooms.</p>
+
+    {% endfor %}
+
+
+    {% if calculator_room %}
+
+    <section class="calculator">
+
+        <h2>Rent Splitting Calculator</h2>
+
+        <h3>{{ calculator_room.title }}</h3>
+
+        <p>Monthly Rent: ₹{{ calculator_room.monthly_rent|floatformat:2 }}</p>
+
+        <p>Total Additional Expenses: ₹{{ total_expenses|floatformat:2 }}</p>
+
+        <p>Number of Members: {{ members|length }}</p>
+
+        <hr>
+
+        <h3>Rent Per Person: ₹{{ rent_share|floatformat:2 }}</h3>
+
+        <h3>Expenses Per Person: ₹{{ expense_share|floatformat:2 }}</h3>
+
+        <h2>Total Per Person: ₹{{ total_per_person|floatformat:2 }}</h2>
+
+        <h3>Expense Details</h3>
+
+        {% for expense in expenses %}
+            <p>{{ expense.title }} – ₹{{ expense.amount }}</p>
+        {% empty %}
+            <p>No additional expenses.</p>
+        {% endfor %}
+
+        <h3>Roommates</h3>
+
+        {% for member in members %}
+            <p>{{ member.user.username }}</p>
+        {% endfor %}
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'rooms/base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="detail-card">
+
+        <h1>{{ room.title }}</h1>
+
+        <div class="room-photo-gallery">
+
+            <h3>Room Photo Gallery</h3>
+
+            <div class="gallery-grid">
+
+                {% for photo in room.photos.all %}
+
+                    <a href="{{ photo.image.url }}"
+                       target="_blank"
+                       rel="noopener">
+
+                        <img src="{{ photo.image.url }}"
+                             alt="Room Photo"
+                             class="gallery-image">
+
+                    </a>
+
+                {% empty %}
+
+                    <p>No room photos available.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <p>📍 {{ room.city }}</p>
+
+        <p>{{ room.address }}</p>
+
+        <p>{{ room.description }}</p>
+
+        <h2>Monthly Rent: ₹{{ room.monthly_rent }}</h2>
+
+        <p>Room Capacity: {{ room.capacity }}</p>
+
+        <p>Current Members: {{ room.member_count }}</p>
+
+        <p>Available Slots: {{ room.available_slots }}</p>
+
+        {% if user.is_authenticated and not is_member and room.available_slots > 0 and room.available %}
+
+            <form method="post" action="{% url 'join_room' room.id %}">
+
+                {% csrf_token %}
+
+                <button type="submit" class="btn">
+                    Join This Room
+                </button>
+
+            </form>
+
+        {% elif is_member %}
+
+            <p>You are a member of this room.</p>
+
+            <a href="{% url 'add_expense' room.id %}" class="btn">
+                Add Expense
+            </a>
+
+            <a href="{% url 'calculator' room.id %}" class="btn">
+                Calculate Rent
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

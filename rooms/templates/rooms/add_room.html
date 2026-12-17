@@ -1,0 +1,42 @@
+{% extends 'rooms/base.html' %}
+
+{% block content %}
+
+<div class="form-container">
+
+    {% if room %}
+        <h2>Add Room Expense</h2>
+    {% else %}
+        <h2>Post Your Room</h2>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        {% if photo_form %}
+        <div class="photo-upload">
+
+            <h3>Upload Room Photos</h3>
+
+            {{ photo_form.as_p }}
+
+            <small>
+                Minimum 1 and maximum 3 photos.
+                Maximum 5 MB per photo.
+            </small>
+
+        </div>
+        {% endif %}
+
+        <button type="submit" class="btn">
+            Submit
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

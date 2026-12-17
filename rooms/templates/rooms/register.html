@@ -1,0 +1,23 @@
+{% extends 'rooms/base.html' %}
+
+{% block content %}
+
+<div class="form-container">
+
+    <h2>Create Your Account</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn">Register</button>
+    </form>
+
+    <p>Already registered?
+        <a href="{% url 'login' %}">Login</a>
+    </p>
+
+</div>
+
+{% endblock %}

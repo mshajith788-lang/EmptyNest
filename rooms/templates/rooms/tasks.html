@@ -1,0 +1,140 @@
+{% extends 'rooms/base.html' %}
+
+{% block content %}
+
+<div class="task-container">
+
+    <div class="task-header">
+
+        <h1>Household Task Scheduler</h1>
+
+        <p>Manage your household responsibilities</p>
+
+        <a href="{% url 'add_task' %}" class="task-btn">
+            + Add New Task
+        </a>
+
+    </div>
+
+    <div class="task-stats">
+
+        <div class="stat-box">
+            <h3>Total Tasks</h3>
+            <h2>{{ total_tasks }}</h2>
+        </div>
+
+        <div class="stat-box">
+            <h3>Pending Tasks</h3>
+            <h2>{{ pending_tasks }}</h2>
+        </div>
+
+        <div class="stat-box">
+            <h3>Completed Tasks</h3>
+            <h2>{{ completed_tasks }}</h2>
+        </div>
+
+    </div>
+
+    <div class="task-list">
+
+        {% for task in tasks %}
+
+        <div class="task-card">
+
+            <h2>{{ task.title }}</h2>
+
+            <p>{{ task.description }}</p>
+
+            <p>
+                <strong>Assigned To:</strong>
+                {{ task.assigned_to.username }}
+            </p>
+
+            <p>
+                <strong>Created By:</strong>
+                {{ task.created_by.username }}
+            </p>
+
+            <p>
+                <strong>Due Date:</strong>
+                {{ task.due_date|date:"d M Y, h:i A" }}
+            </p>
+
+            <p>
+                <strong>Priority:</strong>
+
+                <span class="priority-{{ task.priority|lower }}">
+                    {{ task.priority }}
+                </span>
+            </p>
+
+            {% if task.completed %}
+
+                <span class="task-completed">
+                    Completed
+                </span>
+
+            {% elif task.is_overdue %}
+
+                <span class="task-overdue">
+                    Overdue
+                </span>
+
+            {% else %}
+
+                <span class="task-pending">
+                    Pending
+                </span>
+
+            {% endif %}
+
+            <div class="task-actions">
+
+                <form method="POST"
+                      action="{% url 'complete_task' task.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="complete-btn">
+
+                        {% if task.completed %}
+                            Reopen Task
+                        {% else %}
+                            Mark Completed
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+                {% if task.created_by == request.user %}
+
+                <form method="POST"
+                      action="{% url 'delete_task' task.id %}"
+                      onsubmit="return confirm('Delete this task?')">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="delete-btn">
+                        Delete
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+            <p>No household tasks available.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

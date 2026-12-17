@@ -1,0 +1,30 @@
+{% extends 'rooms/base.html' %}
+
+{% block content %}
+
+<div class="task-form-container">
+
+    <h1>Add Household Task</h1>
+
+    <p>Assign a new task to a roommate.</p>
+
+    <form method="POST" class="household-form">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="task-btn">
+            Create Task
+        </button>
+
+        <a href="{% url 'household_tasks' %}"
+           class="task-cancel">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}
